@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇵🇭 Pinoy Rating Dashboard 🇵🇭</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        .star {
+            color: #ffd700;
+            text-shadow: 0 0 4px rgba(255, 215, 0, 0.5);
+        }
+        
+        .header-text {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .category-bg-1 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .category-bg-2 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .category-bg-3 { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .category-bg-4 { background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%); }
+        .category-bg-5 { background: linear-gradient(135deg, #c2e9fb 0%, #a1c4fd 100%); }
+        .category-bg-6 { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+        .category-bg-7 { background: linear-gradient(135deg, #fdbb2d 0%, #22c1c3 100%); }
+        .category-bg-8 { background: linear-gradient(135deg, #ff9a56 0%, #ff6b95 100%); }
+        
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="p-4 md:p-8">
+        <div class="max-w-5xl mx-auto">
+            <!-- Header -->
+            <div class="glass rounded-2xl p-8 mb-8 text-center">
+                <h1 class="text-4xl md:text-5xl font-black header-text mb-4">
+                    🇵🇭 PINOY RATING DASHBOARD
+                </h1>
+                <p class="text-white text-lg font-semibold">
+                    I-upload mo larawan mo, bibigyan ka namin ng legit na rating! 💯
+                </p>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="card p-8 mb-8">
+                <div class="text-center">
+                    <div class="text-6xl mb-4">📸</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">
+                        Upload mo selfie mo dito!
+                    </h2>
+                    
+                    <input type="file" accept="image/*" id="image-upload" class="hidden" onchange="handleImageUpload(event)">
+                    <label for="image-upload" class="btn-primary px-8 py-4 rounded-full text-lg cursor-pointer inline-block mb-6">
+                        📷 Pumili ng Larawan
+                    </label>
+
+                    <div id="uploaded-image-container" class="hidden">
+                        <img id="uploaded-image" class="w-48 h-48 object-cover rounded-full mx-auto mb-6 border-4 border-white shadow-lg">
+                        <button id="generate-btn" onclick="generateRandomRatings()" class="btn-primary px-10 py-4 rounded-full text-xl font-bold">
+                            🚀 I-Rate na ako!
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div id="loading-message" class="hidden card p-8 mb-8">
+                <div class="text-center">
+                    <div class="text-4xl mb-4 loading">🤖</div>
+                    <div class="text-xl font-bold text-gray-800">
+                        Nag-aanalyze ang AI... Sandali lang!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="ratings-container" class="hidden">
+                <div class="card p-6 mb-6 text-center">
+                    <h2 class="text-3xl font-black text-gray-800 mb-2">
+                        🎉 Ito na ang Results mo! 🎉
+                    </h2>
+                    <p class="text-gray-600">Certified ng Pinoy AI experts!</p>
+                </div>
+                
+                <div id="ratings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <!-- Results here -->
+                </div>
+
+                <div class="card p-6 text-center">
+                    <p class="text-gray-600 text-sm mb-2">
+                        ⚠️ Para sa entertainment lang! Wag seryosohin! 😂
+                    </p>
+                    <p class="text-lg font-bold text-gray-800">
+                        Salamat sa paggamit! Share mo sa mga tropa mo! 🇵🇭
+                    </p>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div id="instructions" class="card p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+                    📋 Paano Gamitin:
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="text-2xl">1️⃣</div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">Upload ng Larawan</h4>
+                            <p class="text-gray-600 text-sm">I-click ang button at pumili ng inyong selfie</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="text-2xl">2️⃣</div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">Generate Ratings</h4>
+                            <p class="text-gray-600 text-sm">I-click ang "I-Rate na ako!" button</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="text-2xl">3️⃣</div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">Check Results</h4>
+                            <p class="text-gray-600 text-sm">Tignan ang mga rating at funny comments</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="text-2xl">4️⃣</div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">Share sa Tropa</h4>
+                            <p class="text-gray-600 text-sm">Screenshot at i-share sa social media</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categories = [
+            { 
+                key: 'ganda', 
+                label: 'GANDA/POGI', 
+                icon: '😍',
+                bgClass: 'category-bg-1',
+                funnyComments: [
+                    'Artista level! Pwede ka na sa TV! 📺',
+                    'Sobrang ganda/pogi! Perfect ka! ✨',
+                    'May dating talaga! Heart eyes! 😍',
+                    'Picture perfect ka lagi! 📸',
+                    'Nakaka-kilig naman! 💕'
+                ]
+            },
+            {
+                key: 'talino',
+                label: 'TALINO',
+                icon: '🧠',
+                bgClass: 'category-bg-2',
+                funnyComments: [
+                    'Einstein ka ba? Genius! 🤓',
+                    'Matalino ka pala eh! 🎓',
+                    'Big brain energy! 💡',
+                    'Scholar material! 📚',
+                    'IQ level: Maximum! 🤖'
+                ]
+            },
+            {
+                key: 'charm',
+                label: 'CHARM',
+                icon: '✨',
+                bgClass: 'category-bg-3',
+                funnyComments: [
+                    'Nakaka-attract! Magnet ka ba? 🧲',
+                    'Charming mo naman! 😎',
+                    'Idol material ka! ⭐',
+                    'May star quality! 💫',
+                    'Smooth operator! 🕺'
+                ]
+            },
+            {
+                key: 'humor',
+                label: 'HUMOR',
+                icon: '😂',
+                bgClass: 'category-bg-4',
+                funnyComments: [
+                    'Comedian ka ba? Funny mo! 🎭',
+                    'Nakakatawa ka siguro! 😆',
+                    'Meme lord/queen! 📱',
+                    'Comedy genius! 🤣',
+                    'Stand-up material! 🎤'
+                ]
+            },
+            {
+                key: 'music',
+                label: 'MUSIC',
+                icon: '🎵',
+                bgClass: 'category-bg-5',
+                funnyComments: [
+                    'May talent sa singing! 🎤',
+                    'The Voice PH material! 🎶',
+                    'Beethoven ka ba? 🎹',
+                    'Rockstar vibes! 🎸',
+                    'Golden voice! 👼'
+                ]
+            },
+            {
+                key: 'energy',
+                label: 'ENERGY',
+                icon: '⚡',
+                bgClass: 'category-bg-6',
+                funnyComments: [
+                    'Energizer bunny! 🔋',
+                    'Red Bull personified! 🏃',
+                    'Power house ka! ⚡',
+                    'Hindi ka natutulog? 😴',
+                    'Always energetic! 💃'
+                ]
+            },
+            {
+                key: 'social',
+                label: 'SOCIAL',
+                icon: '👥',
+                bgClass: 'category-bg-7',
+                funnyComments: [
+                    'Social butterfly! 🦋',
+                    'People person ka! 🤝',
+                    'Life of the party! 🎉',
+                    'Maraming friends! 👫',
+                    'Extrovert vibes! 📱'
+                ]
+            },
+            {
+                key: 'overall',
+                label: 'OVERALL',
+                icon: '🏆',
+                bgClass: 'category-bg-8',
+                funnyComments: [
+                    'Perfect score! 💯',
+                    'Legend ka na! 👑',
+                    'Goals AF! 🙏',
+                    'National treasure! 💎',
+                    'Pinoy pride! 🇵🇭'
+                ]
+            }
+        ];
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('uploaded-image').src = e.target.result;
+                    document.getElementById('uploaded-image-container').classList.remove('hidden');
+                    document.getElementById('instructions').classList.add('hidden');
+                    document.getElementById('ratings-container').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function generateStars(rating) {
+            let stars = '';
+            for (let i = 0; i < 10; i++) {
+                if (i < rating) {
+                    stars += '<span class="star text-lg">⭐</span>';
+                } else {
+                    stars += '<span class="text-gray-300 text-lg">⭐</span>';
+                }
+            }
+            return stars;
+        }
+
+        function generateRandomRatings() {
+            const generateBtn = document.getElementById('generate-btn');
+            const loadingMessage = document.getElementById('loading-message');
+            const ratingsContainer = document.getElementById('ratings-container');
+            
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '🤖 Nag-aanalyze...';
+            loadingMessage.classList.remove('hidden');
+            ratingsContainer.classList.add('hidden');
+            
+            setTimeout(() => {
+                let ratingsHTML = '';
+                
+                categories.forEach((category, index) => {
+                    const rating = Math.floor(Math.random() * 3) + 8; // 8-10
+                    const comment = category.funnyComments[Math.floor(Math.random() * category.funnyComments.length)];
+                    
+                    ratingsHTML += `
+                        <div class="card p-4 ${category.bgClass}">
+                            <div class="text-center mb-3">
+                                <div class="text-3xl mb-2">${category.icon}</div>
+                                <h3 class="font-bold text-gray-800 text-sm mb-2">${category.label}</h3>
+                            </div>
+                            
+                            <div class="text-center mb-3">
+                                <div class="mb-2">${generateStars(rating)}</div>
+                                <div class="bg-white bg-opacity-70 rounded-full px-3 py-1 inline-block">
+                                    <span class="font-bold text-gray-800">${rating}/10</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white bg-opacity-70 rounded-lg p-2">
+                                <p class="text-gray-800 text-xs font-medium text-center">${comment}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('ratings-grid').innerHTML = ratingsHTML;
+                loadingMessage.classList.add('hidden');
+                ratingsContainer.classList.remove('hidden');
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '🔄 Ulit ang rating!';
+                
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
